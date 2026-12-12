@@ -1,339 +1,402 @@
 /**
- * LIQUID GLASS PORTFOLIO — INTERACTIVE FLUID ENGINE & DYNAMICS
- * Portfolio: Yadvendra Wagh — Data Engineer
- * Features:
- *   1. Real-time Interactive Liquid Canvas (Fluid Ripples, Metaballs & Caustics)
- *   2. Interactive Liquid Theme Switcher (Cyan, Amethyst, Mercury, Emerald)
- *   3. 3D Glass Tilt & Specular Light Tracker on Glass Cards
- *   4. Smooth Cursor Aura with Fluid Inertia
- *   5. Floating Glass Thumbnail Hover Preview
- *   6. One-Click Email Copy with Toast
+ * PORTFOLIO v3 — SCROLL-REACTIVE DYNAMIC BACKGROUND & INTERACTION ENGINE
+ * Author: Yadvendra Wagh — Data Engineer
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  const canvasEngine = initInteractiveLiquidCanvas();
-  initThemeSelector(canvasEngine);
-  initGlassCards();
-  initCursorAura();
-  initCopyEmail();
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scrollState = createScrollTracker();
+  const bgEngine = initDynamicBackground(scrollState, prefersReducedMotion);
+
+  initThemeSwitcher(bgEngine);
+  initHudControls(bgEngine, prefersReducedMotion);
+  initNavbarAndScrollSpy();
+  initScrollReveals();
+  initGlassTiltAndSpecular();
+  initMagneticElements();
+  initCursorSpotlight(prefersReducedMotion);
+  initStackFilter();
   initFloatingProjectPreview();
+  initCopyEmail();
 });
 
 /* ==========================================================================
-   1. REAL-TIME INTERACTIVE LIQUID CANVAS (Physics, Ripples & Organic Blobs)
+   1. SCROLL TRACKER (Progress, Velocity & CSS Custom Properties)
    ========================================================================== */
-function initInteractiveLiquidCanvas() {
-  const canvas = document.getElementById('interactive-canvas');
+function createScrollTracker() {
+  const progressFill = document.getElementById('scrollProgressFill');
+  const hudPct = document.getElementById('hudScrollPct');
+  const root = document.documentElement;
+
+  const state = {
+    y: window.scrollY || 0,
+    prevY: window.scrollY || 0,
+    velocity: 0,
+    progress: 0
+  };
+
+  function updateScrollMetrics() {
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    const currentY = window.scrollY || 0;
+    const rawDelta = currentY - state.prevY;
+    state.prevY = currentY;
+    state.y = currentY;
+    state.progress = Math.min(Math.max(currentY / maxScroll, 0), 1);
+
+    // Smoothly blend velocity for fluid warp trails
+    state.velocity = state.velocity * 0.82 + rawDelta * 0.18;
+
+    root.style.setProperty('--scroll-progress', state.progress.toFixed(4));
+    root.style.setProperty('--scroll-hue-shift', `${(state.progress * 26 - 8).toFixed(2)}deg`);
+
+    if (progressFill) {
+      progressFill.style.width = `${(state.progress * 100).toFixed(2)}%`;
+    }
+    if (hudPct) {
+      const pct = Math.round(state.progress * 100);
+      hudPct.textContent = `${String(pct).padStart(2, '0')}%`;
+    }
+  }
+
+  // Decay velocity smoothly every frame even after scroll stops
+  function tickVelocityDecay() {
+    const currentY = window.scrollY || 0;
+    if (Math.abs(currentY - state.prevY) > 0.1) {
+      updateScrollMetrics();
+    } else if (Math.abs(state.velocity) > 0.05) {
+      state.velocity *= 0.9;
+    } else {
+      state.velocity = 0;
+    }
+    requestAnimationFrame(tickVelocityDecay);
+  }
+
+  window.addEventListener('scroll', updateScrollMetrics, { passive: true });
+  window.addEventListener('resize', updateScrollMetrics, { passive: true });
+  updateScrollMetrics();
+  requestAnimationFrame(tickVelocityDecay);
+
+  return state;
+}
+
+/* ==========================================================================
+   2. DYNAMIC SCROLL-REACTIVE CANVAS BACKGROUND ENGINE
+   ========================================================================== */
+function initDynamicBackground(scrollState, prefersReducedMotion) {
+  const canvas = document.getElementById('dynamic-bg-canvas');
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
 
-  let width = 0;
-  let height = 0;
+  let width = window.innerWidth;
+  let height = window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
-    ctx.scale(dpr, dpr);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   resize();
   window.addEventListener('resize', resize);
 
-  // Theme Color Configurations
-  const themes = {
-    cyan: {
-      primary: [0, 240, 255],     // Electric Cyan
-      secondary: [99, 102, 241],   // Indigo
-      tertiary: [6, 182, 212],    // Ocean Aqua
-      specular: [255, 255, 255],
-      particleAlpha: 0.65
+  const palettes = {
+    nebula: {
+      primary: [34, 211, 238],
+      secondary: [129, 140, 248],
+      tertiary: [251, 113, 133]
     },
-    amethyst: {
-      primary: [192, 132, 252],   // Neon Violet
-      secondary: [236, 72, 153],  // Magenta
-      tertiary: [99, 102, 241],   // Royal Blue
-      specular: [255, 255, 255],
-      particleAlpha: 0.7
+    aurora: {
+      primary: [52, 211, 153],
+      secondary: [56, 189, 248],
+      tertiary: [167, 139, 250]
     },
-    mercury: {
-      primary: [226, 232, 240],   // Platinum Silver
-      secondary: [147, 197, 253], // Ice Blue
-      tertiary: [203, 213, 225],  // Steel
-      specular: [255, 255, 255],
-      particleAlpha: 0.55
+    solaris: {
+      primary: [251, 113, 133],
+      secondary: [251, 191, 36],
+      tertiary: [232, 121, 249]
     },
-    emerald: {
-      primary: [52, 211, 153],    // Cyber Jade
-      secondary: [45, 212, 191],  // Teal
-      tertiary: [16, 185, 129],   // Deep Emerald
-      specular: [255, 255, 255],
-      particleAlpha: 0.65
+    frost: {
+      primary: [96, 165, 250],
+      secondary: [196, 181, 253],
+      tertiary: [241, 245, 249]
     }
   };
 
-  let currentThemeName = document.documentElement.getAttribute('data-liquid-theme') || 'cyan';
-  let targetPalette = themes[currentThemeName] || themes.cyan;
-  let activePalette = {
+  let currentTheme = document.documentElement.getAttribute('data-theme') || 'nebula';
+  let targetPalette = palettes[currentTheme] || palettes.nebula;
+  const activePalette = {
     primary: [...targetPalette.primary],
     secondary: [...targetPalette.secondary],
-    tertiary: [...targetPalette.tertiary],
-    particleAlpha: targetPalette.particleAlpha
+    tertiary: [...targetPalette.tertiary]
   };
 
-  // Mouse & Touch Tracking
+  let mode = localStorage.getItem('portfolio-v3-bg-mode') || 'flow';
+  let isPaused = prefersReducedMotion;
+
   const pointer = {
-    x: width / 2,
-    y: height / 2,
-    prevX: width / 2,
-    prevY: height / 2,
+    x: width * 0.5,
+    y: height * 0.4,
     vx: 0,
     vy: 0,
-    isActive: false,
-    radius: 180
+    active: false,
+    radius: 210
   };
 
   window.addEventListener('mousemove', (e) => {
-    pointer.prevX = pointer.x;
-    pointer.prevY = pointer.y;
+    pointer.vx = e.clientX - pointer.x;
+    pointer.vy = e.clientY - pointer.y;
     pointer.x = e.clientX;
     pointer.y = e.clientY;
-    pointer.vx = pointer.x - pointer.prevX;
-    pointer.vy = pointer.y - pointer.prevY;
-    pointer.isActive = true;
-
-    // Small trail ripple if moving quickly
-    const speed = Math.sqrt(pointer.vx * pointer.vx + pointer.vy * pointer.vy);
-    if (speed > 14 && Math.random() < 0.25) {
-      createRipple(pointer.x, pointer.y, Math.min(speed * 0.8, 22), 0.35);
-    }
-  });
+    pointer.active = true;
+  }, { passive: true });
 
   window.addEventListener('touchmove', (e) => {
     if (e.touches.length > 0) {
       pointer.x = e.touches[0].clientX;
       pointer.y = e.touches[0].clientY;
-      pointer.isActive = true;
+      pointer.active = true;
     }
   }, { passive: true });
 
   window.addEventListener('mouseleave', () => {
-    pointer.isActive = false;
+    pointer.active = false;
   });
 
-  // Liquid Ripple Shockwaves
+  // Expanding Ripples & Sparks
   const ripples = [];
+  const sparks = [];
 
-  function createRipple(x, y, maxRadius = 140, strength = 0.85) {
+  function spawnShockwave(x, y, maxRadius = 210, strength = 0.95) {
     ripples.push({
       x,
       y,
-      radius: 5,
-      maxRadius: Math.max(maxRadius, 120),
-      speed: 3.2 + Math.random() * 1.5,
+      radius: 6,
+      maxRadius,
+      speed: 3.6 + Math.random() * 1.4,
       alpha: strength,
-      decay: 0.016,
-      lineWidth: 2.2
+      decay: 0.017
     });
-    if (ripples.length > 15) ripples.shift();
+    if (ripples.length > 14) ripples.shift();
+
+    for (let i = 0; i < 8; i++) {
+      const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
+      const speed = 1.6 + Math.random() * 2.8;
+      sparks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 1.4 + Math.random() * 1.8,
+        alpha: 0.95,
+        colorKey: i % 2 === 0 ? 'primary' : 'tertiary'
+      });
+    }
   }
 
-  // Click anywhere to spawn expanding liquid wave & splash droplets
   window.addEventListener('pointerdown', (e) => {
-    createRipple(e.clientX, e.clientY, 190, 0.95);
-
-    // Micro splash burst
-    for (let i = 0; i < 6; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 3 + 1.5;
-      particles.push(new LiquidDroplet(e.clientX, e.clientY, Math.cos(angle) * speed, Math.sin(angle) * speed, true));
+    if (!isPaused) {
+      spawnShockwave(e.clientX, e.clientY, 220, 0.9);
     }
   });
 
-  // Fluid Organic Blobs (Morphing liquid light caustics)
-  class LiquidBlob {
-    constructor(colorKey, baseRadius, speedMult, phase) {
-      this.colorKey = colorKey;
-      this.baseRadius = baseRadius;
-      this.speedMult = speedMult;
-      this.phase = phase;
+  // 3-Layer Parallax Nodes
+  class FieldNode {
+    constructor() {
+      this.reset(true);
+    }
+
+    reset(initial = false) {
       this.x = Math.random() * width;
-      this.y = Math.random() * height;
-      this.vx = (Math.random() - 0.5) * 0.6;
-      this.vy = (Math.random() - 0.5) * 0.6;
+      this.y = initial ? Math.random() * height : (scrollState.velocity >= 0 ? height + 20 : -20);
+      this.z = 0.35 + Math.random() * 0.65; // Depth factor for scroll parallax
+      this.vx = (Math.random() - 0.5) * 0.42 * this.z;
+      this.vy = (Math.random() - 0.5) * 0.42 * this.z;
+      this.size = 0.9 + this.z * 1.9;
+      this.baseAlpha = 0.22 + this.z * 0.48;
+      this.alpha = this.baseAlpha;
+      const colorKeys = ['primary', 'secondary', 'tertiary'];
+      this.colorKey = colorKeys[Math.floor(Math.random() * colorKeys.length)];
     }
 
     update(time) {
-      this.x += this.vx * this.speedMult;
-      this.y += this.vy * this.speedMult;
-
-      // Soft bounce inside bounds
-      if (this.x < -100) this.x = width + 100;
-      if (this.x > width + 100) this.x = -100;
-      if (this.y < -100) this.y = height + 100;
-      if (this.y > height + 100) this.y = -100;
-
-      // Gentle attraction towards cursor if active
-      if (pointer.isActive) {
-        const dx = pointer.x - this.x;
-        const dy = pointer.y - this.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 450 && dist > 20) {
-          this.x += (dx / dist) * 0.4;
-          this.y += (dy / dist) * 0.4;
-        }
-      }
-
-      this.currentRadius = this.baseRadius + Math.sin(time * 0.0015 * this.speedMult + this.phase) * 35;
-    }
-
-    draw() {
-      const rgb = activePalette[this.colorKey] || activePalette.primary;
-      const grad = ctx.createRadialGradient(
-        this.x, this.y, 0,
-        this.x, this.y, this.currentRadius
-      );
-      grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.28)`);
-      grad.addColorStop(0.5, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0.12)`);
-      grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
-
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.currentRadius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  const blobs = [
-    new LiquidBlob('primary', Math.min(width * 0.35, 360), 0.7, 0),
-    new LiquidBlob('secondary', Math.min(width * 0.3, 310), 0.9, 2),
-    new LiquidBlob('tertiary', Math.min(width * 0.38, 400), 0.6, 4),
-    new LiquidBlob('primary', Math.min(width * 0.25, 260), 0.8, 1)
-  ];
-
-  // Suspended Bioluminescent Droplets
-  class LiquidDroplet {
-    constructor(x, y, vx, vy, isSplash = false) {
-      this.isSplash = isSplash;
-      this.reset(x, y, vx, vy);
-    }
-
-    reset(x, y, vx, vy) {
-      this.x = x !== undefined ? x : Math.random() * width;
-      this.y = y !== undefined ? y : Math.random() * height;
-      this.vx = vx !== undefined ? vx : (Math.random() - 0.5) * 0.45;
-      this.vy = vy !== undefined ? vy : (Math.random() - 0.5) * 0.45;
-      this.radius = Math.random() * 2 + 0.8;
-      this.baseAlpha = Math.random() * 0.45 + 0.2;
-      this.alpha = this.baseAlpha;
-      this.isSpecular = Math.random() < 0.3;
-      this.life = this.isSplash ? 40 : 1;
-    }
-
-    update() {
-      if (this.isSplash) {
-        this.x += this.vx;
-        this.y += this.vy;
-        this.vx *= 0.92;
-        this.vy *= 0.92;
-        this.alpha -= 0.025;
-        return;
-      }
+      const scrollBoost = scrollState.velocity * 0.42 * this.z;
 
       this.x += this.vx;
-      this.y += this.vy;
+      this.y += this.vy - scrollBoost;
 
-      // Wrap edges
-      if (this.x < 0) this.x = width;
-      if (this.x > width) this.x = 0;
-      if (this.y < 0) this.y = height;
-      if (this.y > height) this.y = 0;
-
-      // React to pointer
-      if (pointer.isActive) {
-        const dx = pointer.x - this.x;
-        const dy = pointer.y - this.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        if (dist < pointer.radius) {
-          const force = (1 - dist / pointer.radius) * 1.5;
-          // Fluid swirl vortex
-          this.x -= (dx / dist) * force * 2.2 - (dy / dist) * 0.6;
-          this.y -= (dy / dist) * force * 2.2 + (dx / dist) * 0.6;
-          this.alpha = Math.min(this.baseAlpha + 0.45, 0.95);
-        } else {
-          this.alpha += (this.baseAlpha - this.alpha) * 0.05;
-        }
-      } else {
-        this.alpha += (this.baseAlpha - this.alpha) * 0.05;
+      if (mode === 'warp') {
+        // Subtle forward radial drift from center
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        this.x += ((this.x - cx) * 0.0018) * this.z;
+        this.y += ((this.y - cy) * 0.0018) * this.z;
       }
 
-      // Displaced by ripples
+      // Wrap smoothly around viewport
+      if (this.x < -30) this.x = width + 30;
+      if (this.x > width + 30) this.x = -30;
+      if (this.y < -30) this.y = height + 30;
+      if (this.y > height + 30) this.y = -30;
+
+      // Cursor interaction
+      if (pointer.active) {
+        const dx = pointer.x - this.x;
+        const dy = pointer.y - this.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < pointer.radius && dist > 1) {
+          const strength = 1 - dist / pointer.radius;
+          if (mode === 'pulse') {
+            // Orbital gravity swirl
+            this.x += (dx / dist) * strength * 1.4 - (dy / dist) * strength * 2.2;
+            this.y += (dy / dist) * strength * 1.4 + (dx / dist) * strength * 2.2;
+          } else {
+            // Smooth fluid deflection + gentle swirl
+            this.x -= (dx / dist) * strength * 1.6 - (dy / dist) * strength * 0.7;
+            this.y -= (dy / dist) * strength * 1.6 + (dx / dist) * strength * 0.7;
+          }
+          this.alpha = Math.min(this.baseAlpha + strength * 0.5, 1);
+        } else {
+          this.alpha += (this.baseAlpha - this.alpha) * 0.06;
+        }
+      } else {
+        this.alpha += (this.baseAlpha - this.alpha) * 0.06;
+      }
+
+      // Ripple displacement
       for (let i = 0; i < ripples.length; i++) {
         const rip = ripples[i];
         const rdx = this.x - rip.x;
         const rdy = this.y - rip.y;
-        const rdist = Math.sqrt(rdx * rdx + rdy * rdy);
-        if (Math.abs(rdist - rip.radius) < 20) {
-          const push = rip.alpha * 1.6;
+        const rdist = Math.hypot(rdx, rdy);
+        if (rdist > 1 && Math.abs(rdist - rip.radius) < 26) {
+          const push = rip.alpha * 1.8 * this.z;
           this.x += (rdx / rdist) * push;
           this.y += (rdy / rdist) * push;
-          this.alpha = Math.min(this.alpha + 0.3, 1);
+          this.alpha = Math.min(this.alpha + 0.35, 1);
         }
       }
+
+      this.pulseOffset = Math.sin(time * 0.002 + this.x * 0.01) * 0.2;
     }
 
     draw() {
-      if (this.alpha <= 0) return;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      const rgb = activePalette[this.colorKey];
+      const streak = mode === 'warp'
+        ? Math.min(Math.abs(scrollState.velocity) * 1.8 + 4, 42) * this.z
+        : Math.min(Math.abs(scrollState.velocity) * 0.9, 22) * this.z;
 
-      const rgb = this.isSpecular ? [255, 255, 255] : activePalette.primary;
-      ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${this.alpha * activePalette.particleAlpha})`;
-      ctx.fill();
+      if (streak > 2.5) {
+        const dir = scrollState.velocity >= 0 ? 1 : -1;
+        const grad = ctx.createLinearGradient(this.x, this.y, this.x, this.y + streak * dir);
+        grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${this.alpha})`);
+        grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = this.size * 0.95;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(this.x, this.y + streak * dir);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, Math.max(0.6, this.size + this.pulseOffset), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${this.alpha})`;
+        ctx.fill();
+      }
     }
   }
 
-  const dropletCount = Math.min(Math.floor((width * height) / 13000), 80);
-  const particles = [];
-  for (let i = 0; i < dropletCount; i++) {
-    particles.push(new LiquidDroplet());
+  const nodeCount = Math.min(Math.max(Math.floor((width * height) / 14500), 42), 95);
+  const nodes = Array.from({ length: nodeCount }, () => new FieldNode());
+
+  // Scroll-Reactive Harmonic Data Wave Ribbons (used in Flow & Pulse modes)
+  function drawScrollWaveRibbons(time) {
+    const waveCount = 3;
+    const scrollPhase = scrollState.y * 0.0032;
+    const velocityAmp = Math.min(Math.abs(scrollState.velocity) * 1.4, 34);
+    const pointerInfluence = pointer.active ? ((pointer.y / height) - 0.5) * 48 : 0;
+
+    for (let w = 0; w < waveCount; w++) {
+      const key = w === 0 ? 'primary' : w === 1 ? 'secondary' : 'tertiary';
+      const rgb = activePalette[key];
+      const baseY = height * (0.28 + w * 0.22) + (scrollState.progress - 0.5) * (w - 1) * 70;
+      const amp = 24 + w * 10 + velocityAmp;
+
+      ctx.beginPath();
+      const step = 36;
+      for (let x = -step; x <= width + step; x += step) {
+        const distFromCursor = pointer.active ? Math.exp(-Math.pow((x - pointer.x) / 260, 2)) : 0;
+        const y =
+          baseY +
+          Math.sin(x * 0.0032 + time * 0.00055 * (w + 1) + scrollPhase + w) * amp +
+          Math.cos(x * 0.0018 - scrollPhase * 1.3) * (14 + w * 4) +
+          distFromCursor * pointerInfluence;
+
+        if (x === -step) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+
+      ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${0.11 - w * 0.02})`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
   }
 
-  // Draw Dynamic Caustic Mesh Filaments
-  function drawCausticFilaments() {
-    const maxDist = 105;
-    for (let i = 0; i < particles.length; i++) {
-      for (let j = i + 1; j < particles.length; j++) {
-        const p1 = particles[i];
-        const p2 = particles[j];
-        if (p1.isSplash || p2.isSplash) continue;
+  // Constellation Filaments + Magnetic Cursor Connections
+  function drawConnections() {
+    const maxDist = mode === 'pulse' ? 130 : 112;
+    const pr = activePalette.primary;
+    const sec = activePalette.secondary;
 
-        const dx = p1.x - p2.x;
-        const dy = p1.y - p2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      // Cursor magnetic web
+      if (pointer.active) {
+        const cdx = pointer.x - a.x;
+        const cdy = pointer.y - a.y;
+        const cdist = Math.hypot(cdx, cdy);
+        if (cdist < 165) {
+          const alpha = (1 - cdist / 165) * 0.34;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.strokeStyle = `rgba(${pr[0]}, ${pr[1]}, ${pr[2]}, ${alpha})`;
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        }
+      }
+
+      // Node-to-node links
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        if (Math.abs(a.z - b.z) > 0.45) continue;
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dist = Math.hypot(dx, dy);
 
         if (dist < maxDist) {
-          const alpha = (1 - dist / maxDist) * 0.16 * activePalette.particleAlpha;
+          const alpha = (1 - dist / maxDist) * 0.16;
           ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-
-          const rgb = (p1.isSpecular || p2.isSpecular) ? [255, 255, 255] : activePalette.primary;
-          ctx.strokeStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
-          ctx.lineWidth = 0.8;
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(${sec[0]}, ${sec[1]}, ${sec[2]}, ${alpha})`;
+          ctx.lineWidth = 0.75;
           ctx.stroke();
         }
       }
     }
   }
 
-  // Draw Ripples
-  function drawRipples() {
+  function drawRipplesAndSparks() {
+    const pr = activePalette.primary;
+    const tr = activePalette.tertiary;
+
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rip = ripples[i];
       rip.radius += rip.speed;
@@ -344,278 +407,419 @@ function initInteractiveLiquidCanvas() {
         continue;
       }
 
-      // Outer refraction crest
       ctx.beginPath();
       ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${rip.alpha * 0.7})`;
-      ctx.lineWidth = rip.lineWidth;
+      ctx.strokeStyle = `rgba(${pr[0]}, ${pr[1]}, ${pr[2]}, ${rip.alpha * 0.55})`;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      // Inner chromatic halo
       ctx.beginPath();
-      ctx.arc(rip.x, rip.y, Math.max(rip.radius - 4, 1), 0, Math.PI * 2);
-      const pr = activePalette.primary;
-      ctx.strokeStyle = `rgba(${pr[0]}, ${pr[1]}, ${pr[2]}, ${rip.alpha * 0.45})`;
-      ctx.lineWidth = rip.lineWidth * 1.5;
+      ctx.arc(rip.x, rip.y, Math.max(1, rip.radius - 6), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${tr[0]}, ${tr[1]}, ${tr[2]}, ${rip.alpha * 0.35})`;
+      ctx.lineWidth = 1.1;
       ctx.stroke();
+    }
+
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vx *= 0.94;
+      s.vy *= 0.94;
+      s.alpha -= 0.025;
+
+      if (s.alpha <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      const rgb = activePalette[s.colorKey];
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${s.alpha})`;
+      ctx.fill();
     }
   }
 
-  // Palette Lerp for silky smooth theme switching
-  function updatePaletteTransition() {
-    for (let key of ['primary', 'secondary', 'tertiary']) {
+  function lerpPalette() {
+    for (const key of ['primary', 'secondary', 'tertiary']) {
       for (let c = 0; c < 3; c++) {
-        activePalette[key][c] += (targetPalette[key][c] - activePalette[key][c]) * 0.08;
+        activePalette[key][c] += (targetPalette[key][c] - activePalette[key][c]) * 0.07;
       }
     }
-    activePalette.particleAlpha += (targetPalette.particleAlpha - activePalette.particleAlpha) * 0.08;
   }
 
-  // Master Render Loop
-  let lastTime = 0;
-  function render(time) {
-    updatePaletteTransition();
-
+  function renderFrame(time) {
+    lerpPalette();
     ctx.clearRect(0, 0, width, height);
 
-    // 1. Organic Liquid Blobs
-    ctx.globalCompositeOperation = 'screen';
-    for (let i = 0; i < blobs.length; i++) {
-      blobs[i].update(time);
-      blobs[i].draw();
+    if (mode !== 'warp') {
+      drawScrollWaveRibbons(time);
     }
 
-    // 2. Suspended Micro-Droplets & Filaments
     ctx.globalCompositeOperation = 'lighter';
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.update();
-      p.draw();
-      if (p.isSplash && p.alpha <= 0) {
-        particles.splice(i, 1);
-      }
+    for (let i = 0; i < nodes.length; i++) {
+      if (!isPaused) nodes[i].update(time);
+      nodes[i].draw();
     }
 
-    drawCausticFilaments();
+    if (mode !== 'warp') {
+      drawConnections();
+    }
 
-    // 3. Expanding Liquid Waves
-    drawRipples();
-
+    drawRipplesAndSparks();
     ctx.globalCompositeOperation = 'source-over';
-    requestAnimationFrame(render);
+
+    if (!isPaused) {
+      requestAnimationFrame(renderFrame);
+    }
   }
 
-  requestAnimationFrame(render);
+  // Render initial frame (and continue loop unless paused)
+  requestAnimationFrame(renderFrame);
 
   return {
     setTheme(themeName) {
-      if (themes[themeName]) {
-        targetPalette = themes[themeName];
+      if (palettes[themeName]) {
+        targetPalette = palettes[themeName];
       }
     },
-    spawnSplash(x, y) {
-      createRipple(x, y, 220, 1.0);
+    setMode(newMode) {
+      mode = newMode;
+      localStorage.setItem('portfolio-v3-bg-mode', newMode);
+      document.documentElement.setAttribute('data-bg-mode', newMode);
+    },
+    getMode() {
+      return mode;
+    },
+    togglePause() {
+      isPaused = !isPaused;
+      if (!isPaused) {
+        requestAnimationFrame(renderFrame);
+      }
+      return isPaused;
+    },
+    isPaused() {
+      return isPaused;
+    },
+    spawnBurst(x, y) {
+      if (!isPaused) spawnShockwave(x, y, 250, 1);
     }
   };
 }
 
 /* ==========================================================================
-   2. INTERACTIVE THEME SELECTOR CONTROLLER
+   3. THEME SWITCHER & BACKGROUND HUD CONTROLS
    ========================================================================== */
-function initThemeSelector(canvasEngine) {
-  const themeButtons = document.querySelectorAll('.theme-pill-btn');
-  if (themeButtons.length === 0) return;
+function initThemeSwitcher(bgEngine) {
+  const buttons = document.querySelectorAll('.theme-btn');
+  if (!buttons.length) return;
 
-  const savedTheme = localStorage.getItem('portfolio-liquid-theme') || 'cyan';
-  applyTheme(savedTheme, false);
+  const saved = localStorage.getItem('portfolio-v3-theme') || 'nebula';
+  applyTheme(saved);
 
-  themeButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const selectedTheme = btn.getAttribute('data-theme');
-      if (selectedTheme) {
-        applyTheme(selectedTheme, true);
-        if (canvasEngine) {
-          const rect = btn.getBoundingClientRect();
-          canvasEngine.spawnSplash(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        }
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-theme-target');
+      if (!target) return;
+      applyTheme(target);
+      if (bgEngine) {
+        const rect = btn.getBoundingClientRect();
+        bgEngine.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
       }
     });
   });
 
-  function applyTheme(themeName, animate = true) {
-    document.documentElement.setAttribute('data-liquid-theme', themeName);
-    localStorage.setItem('portfolio-liquid-theme', themeName);
-
-    themeButtons.forEach(btn => {
-      if (btn.getAttribute('data-theme') === themeName) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('portfolio-v3-theme', theme);
+    buttons.forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-theme-target') === theme);
     });
+    if (bgEngine) bgEngine.setTheme(theme);
+  }
+}
 
-    if (canvasEngine) {
-      canvasEngine.setTheme(themeName);
-    }
+function initHudControls(bgEngine, prefersReducedMotion) {
+  if (!bgEngine) return;
+  const modeBtns = document.querySelectorAll('[data-bg-mode-btn]');
+  const toggleBtn = document.getElementById('motionToggleBtn');
+
+  const currentMode = bgEngine.getMode();
+  modeBtns.forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-bg-mode-btn') === currentMode);
+    btn.addEventListener('click', () => {
+      const m = btn.getAttribute('data-bg-mode-btn');
+      bgEngine.setMode(m);
+      modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      const rect = btn.getBoundingClientRect();
+      bgEngine.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+  });
+
+  if (toggleBtn) {
+    toggleBtn.textContent = prefersReducedMotion ? '▶' : '❚❚';
+    toggleBtn.addEventListener('click', () => {
+      const paused = bgEngine.togglePause();
+      toggleBtn.textContent = paused ? '▶' : '❚❚';
+      toggleBtn.setAttribute('aria-pressed', String(paused));
+    });
   }
 }
 
 /* ==========================================================================
-   3. 3D GLASS TILT & SPECULAR LIGHT TRACKING ON CARDS
+   4. NAVBAR SCROLL SPY & MOBILE MENU
    ========================================================================== */
-function initGlassCards() {
-  const glassCards = document.querySelectorAll('.hero-frame, .experience-card, .cert-card, .portrait-frame-card, .contact-card');
-  if (glassCards.length === 0) return;
+function initNavbarAndScrollSpy() {
+  const navbar = document.getElementById('floatingNavbar');
+  const toggle = document.getElementById('mobileMenuToggle');
+  const navWrap = document.querySelector('.nav-links-wrap');
+  const navLinks = document.querySelectorAll('.nav-links a[data-nav]');
+  const sections = document.querySelectorAll('section[data-section]');
 
-  // Only enable 3D tilt on devices with hover capability
+  window.addEventListener('scroll', () => {
+    if (navbar) {
+      navbar.classList.toggle('scrolled', window.scrollY > 36);
+    }
+  }, { passive: true });
+
+  if (toggle && navWrap) {
+    toggle.addEventListener('click', () => {
+      const open = navWrap.classList.toggle('open');
+      toggle.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+
+    navLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        navWrap.classList.remove('open');
+        toggle.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  if (sections.length && navLinks.length) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('data-section');
+            navLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('data-nav') === id));
+          }
+        });
+      },
+      { rootMargin: '-38% 0px -52% 0px', threshold: 0 }
+    );
+
+    sections.forEach((sec) => spy.observe(sec));
+  }
+}
+
+/* ==========================================================================
+   5. SCROLL REVEAL CHOREOGRAPHY
+   ========================================================================== */
+function initScrollReveals() {
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  if (!revealEls.length) return;
+
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          obs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+  );
+
+  revealEls.forEach((el) => observer.observe(el));
+}
+
+/* ==========================================================================
+   6. 3D GLASS TILT, SPECULAR HIGHLIGHT & MAGNETIC ELEMENTS
+   ========================================================================== */
+function initGlassTiltAndSpecular() {
+  const surfaces = document.querySelectorAll('.glass-surface');
+  if (!surfaces.length) return;
   const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-  glassCards.forEach(card => {
+  surfaces.forEach((card) => {
+    const tiltMode = card.getAttribute('data-tilt');
+    const maxAngle = tiltMode === 'portrait' ? 7 : tiltMode === 'card' ? 4.5 : 2;
+
     card.addEventListener('mousemove', (e) => {
       const rect = card.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
 
-      // Update specular highlight position
       card.style.setProperty('--mouse-x', `${x}px`);
       card.style.setProperty('--mouse-y', `${y}px`);
 
-      if (!isTouch && !card.classList.contains('no-tilt')) {
-        const normX = (x / rect.width) - 0.5;
-        const normY = (y / rect.height) - 0.5;
-        const tiltX = (normY * -5).toFixed(2);
-        const tiltY = (normX * 5).toFixed(2);
-
-        card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateY(-2px)`;
+      if (!isTouch && tiltMode) {
+        const nx = x / rect.width - 0.5;
+        const ny = y / rect.height - 0.5;
+        const rx = (-ny * maxAngle).toFixed(2);
+        const ry = (nx * maxAngle).toFixed(2);
+        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
       }
     });
 
     card.addEventListener('mouseleave', () => {
-      card.style.setProperty('--mouse-x', `-500px`);
-      card.style.setProperty('--mouse-y', `-500px`);
+      card.style.setProperty('--mouse-x', '-500px');
+      card.style.setProperty('--mouse-y', '-500px');
       card.style.transform = '';
     });
   });
 }
 
-/* ==========================================================================
-   4. SMOOTH CURSOR AURA GLOW
-   ========================================================================== */
-function initCursorAura() {
-  const aura = document.querySelector('.cursor-aura');
-  if (!aura) return;
+function initMagneticElements() {
+  if (window.matchMedia('(pointer: coarse)').matches) return;
+  const items = document.querySelectorAll('.magnetic-el');
 
-  let currentX = window.innerWidth / 2;
-  let currentY = window.innerHeight / 2;
-  let targetX = currentX;
-  let targetY = currentY;
-
-  window.addEventListener('mousemove', (e) => {
-    targetX = e.clientX;
-    targetY = e.clientY;
-  });
-
-  function renderAura() {
-    currentX += (targetX - currentX) * 0.12;
-    currentY += (targetY - currentY) * 0.12;
-    aura.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
-    requestAnimationFrame(renderAura);
-  }
-
-  renderAura();
-}
-
-/* ==========================================================================
-   5. ONE-CLICK EMAIL COPY WITH TOAST
-   ========================================================================== */
-function initCopyEmail() {
-  const copyBtns = document.querySelectorAll('[data-copy-email]');
-  const toast = document.getElementById('copyToast');
-  let timeoutId = null;
-
-  copyBtns.forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      const email = btn.getAttribute('data-copy-email') || 'yad.wagh21@gmail.com';
-
-      try {
-        await navigator.clipboard.writeText(email);
-        showToast(`Copied ${email} to clipboard!`);
-      } catch (err) {
-        const textarea = document.createElement('textarea');
-        textarea.value = email;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        showToast(`Copied ${email} to clipboard!`);
-      }
+  items.forEach((el) => {
+    el.addEventListener('mousemove', (e) => {
+      const rect = el.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
+      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+      el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    });
+    el.addEventListener('mouseleave', () => {
+      el.style.transform = '';
     });
   });
-
-  function showToast(msg) {
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => {
-      toast.classList.remove('show');
-    }, 2800);
-  }
 }
 
 /* ==========================================================================
-   6. FLOATING LIQUID GLASS PROJECT HOVER PREVIEW
+   7. CURSOR SPOTLIGHT AURA
+   ========================================================================== */
+function initCursorSpotlight(prefersReducedMotion) {
+  const spot = document.querySelector('.cursor-spotlight');
+  if (!spot || prefersReducedMotion) return;
+
+  let cx = window.innerWidth * 0.5;
+  let cy = window.innerHeight * 0.4;
+  let tx = cx;
+  let ty = cy;
+
+  window.addEventListener('mousemove', (e) => {
+    tx = e.clientX;
+    ty = e.clientY;
+  }, { passive: true });
+
+  function renderSpot() {
+    cx += (tx - cx) * 0.11;
+    cy += (ty - cy) * 0.11;
+    spot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    requestAnimationFrame(renderSpot);
+  }
+  renderSpot();
+}
+
+/* ==========================================================================
+   8. INTERACTIVE STACK CATEGORY FILTER
+   ========================================================================== */
+function initStackFilter() {
+  const filterBtns = document.querySelectorAll('.filter-pill[data-filter]');
+  const pills = document.querySelectorAll('.stack-pill[data-cat]');
+  if (!filterBtns.length || !pills.length) return;
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.getAttribute('data-filter');
+      filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+
+      pills.forEach((pill) => {
+        const cat = pill.getAttribute('data-cat');
+        if (filter === 'all') {
+          pill.classList.remove('dimmed', 'highlighted');
+        } else if (cat === filter) {
+          pill.classList.remove('dimmed');
+          pill.classList.add('highlighted');
+        } else {
+          pill.classList.add('dimmed');
+          pill.classList.remove('highlighted');
+        }
+      });
+    });
+  });
+}
+
+/* ==========================================================================
+   9. FLOATING GLASS PROJECT PREVIEW & EMAIL COPY TOAST
    ========================================================================== */
 function initFloatingProjectPreview() {
   const preview = document.getElementById('floatingPreview');
   const previewImg = document.getElementById('previewImg');
-  const projectRows = document.querySelectorAll('.project-row[data-preview]');
-  if (!preview || !previewImg || projectRows.length === 0) return;
+  const rows = document.querySelectorAll('.project-row[data-preview]');
+  if (!preview || !previewImg || !rows.length) return;
 
-  let mouseX = 0;
-  let mouseY = 0;
-  let currentX = 0;
-  let currentY = 0;
-  let isHovering = false;
+  let mx = 0;
+  let my = 0;
+  let cx = 0;
+  let cy = 0;
+  let active = false;
 
   window.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX + 24;
-    mouseY = e.clientY - 90;
-    if (mouseX + 340 > window.innerWidth) {
-      mouseX = e.clientX - 344;
-    }
-    if (mouseY + 220 > window.innerHeight) {
-      mouseY = window.innerHeight - 230;
-    }
-  });
+    mx = e.clientX + 24;
+    my = e.clientY - 90;
+    if (mx + 340 > window.innerWidth) mx = e.clientX - 344;
+    if (my + 220 > window.innerHeight) my = window.innerHeight - 230;
+    if (my < 16) my = 16;
+  }, { passive: true });
 
   function renderPreview() {
-    if (isHovering) {
-      currentX += (mouseX - currentX) * 0.16;
-      currentY += (mouseY - currentY) * 0.16;
-      preview.style.setProperty('--x', `${currentX}px`);
-      preview.style.setProperty('--y', `${currentY}px`);
+    if (active) {
+      cx += (mx - cx) * 0.16;
+      cy += (my - cy) * 0.16;
+      preview.style.setProperty('--x', `${cx}px`);
+      preview.style.setProperty('--y', `${cy}px`);
     }
     requestAnimationFrame(renderPreview);
   }
-
   renderPreview();
 
-  projectRows.forEach(row => {
+  rows.forEach((row) => {
     row.addEventListener('mouseenter', () => {
       const src = row.getAttribute('data-preview');
       if (src) {
         previewImg.src = src;
-        isHovering = true;
+        active = true;
         preview.classList.add('active');
       }
     });
-
     row.addEventListener('mouseleave', () => {
-      isHovering = false;
+      active = false;
       preview.classList.remove('active');
+    });
+  });
+}
+
+function initCopyEmail() {
+  const buttons = document.querySelectorAll('[data-copy-email]');
+  const toast = document.getElementById('copyToast');
+  let timer = null;
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const email = btn.getAttribute('data-copy-email') || 'yad.wagh21@gmail.com';
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch {
+        const temp = document.createElement('textarea');
+        temp.value = email;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      if (toast) {
+        toast.textContent = `Copied ${email} to clipboard!`;
+        toast.classList.add('show');
+        clearTimeout(timer);
+        timer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
     });
   });
 }

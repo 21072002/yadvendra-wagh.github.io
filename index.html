@@ -1,139 +1,185 @@
 <!DOCTYPE html>
-<html lang="en" data-liquid-theme="cyan">
+<html lang="en" data-theme="nebula" data-bg-mode="flow">
 
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-  <title>Yadvendra Wagh — Data Engineer</title>
+  <title>Yadvendra Wagh — Data Engineer (v3)</title>
   <meta name="description"
-    content="Portfolio of Yadvendra Wagh, Data Engineer with 2+ years of experience in Apache Spark, PySpark, Databricks Lakehouse, and Cloud Architecture." />
-  <meta name="theme-color" content="#030712" />
+    content="Interactive portfolio of Yadvendra Wagh, Data Engineer with 2+ years of experience in Apache Spark, PySpark, Databricks Lakehouse, and Cloud Architecture." />
+  <meta name="theme-color" content="#04060e" />
 
-  <!-- Google Fonts: Manrope & JetBrains Mono -->
+  <!-- Google Fonts: Space Grotesk, Manrope & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet" />
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
-  <!-- Minimalist Custom Stylesheet -->
+  <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
 
-  <!-- Interactive Canvas Background & Cursor Spotlight Aura -->
-  <canvas id="interactive-canvas"></canvas>
-  <div class="cursor-aura" aria-hidden="true"></div>
+  <!-- ========================================================================
+       MULTI-LAYER SCROLL-RESPONSIVE DYNAMIC BACKGROUND SYSTEM
+       ======================================================================== -->
+  <!-- Layer 1: Scroll-Reactive Aurora Mesh Orbs -->
+  <div class="ambient-mesh" aria-hidden="true">
+    <div class="mesh-orb orb-1"></div>
+    <div class="mesh-orb orb-2"></div>
+    <div class="mesh-orb orb-3"></div>
+  </div>
+
+  <!-- Layer 2: Interactive HTML5 Canvas (Parallax Data Streams, Constellations, Shockwaves) -->
+  <canvas id="dynamic-bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Layer 3: Subtle Tactile Film Grain & Cursor Spotlight -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="cursor-spotlight" aria-hidden="true"></div>
+
+  <!-- Top Scroll Progress Bar -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-fill" id="scrollProgressFill"></div>
+  </div>
+
+  <!-- ========================================================================
+       STICKY FLOATING GLASS NAVIGATION BAR
+       ======================================================================== -->
+  <header class="floating-navbar" id="floatingNavbar">
+    <div class="navbar-inner">
+      <a href="#home" class="nav-brand" aria-label="Home">
+        <span class="brand-pulse"></span>
+        <span class="brand-text">Yadvendra Wagh</span>
+      </a>
+
+      <nav class="nav-links-wrap" aria-label="Primary Navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#about" data-nav="about">About</a></li>
+          <li><a href="#experience" data-nav="experience">Experience</a></li>
+          <li><a href="#certifications" data-nav="certifications">Certifications</a></li>
+          <li><a href="#stack" data-nav="stack">Stack</a></li>
+          <li><a href="#projects" data-nav="projects">Projects</a></li>
+          <li><a href="#contact" data-nav="contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <!-- Curated Color Theme Switcher -->
+        <div class="theme-switcher" role="group" aria-label="Color Theme Switcher">
+          <button class="theme-btn active" data-theme-target="nebula" title="Nebula Pulse (Indigo & Cyan)"
+            aria-label="Nebula Pulse Theme">
+            <span class="swatch swatch-nebula"></span>
+          </button>
+          <button class="theme-btn" data-theme-target="aurora" title="Aurora Borealis (Mint & Violet)"
+            aria-label="Aurora Borealis Theme">
+            <span class="swatch swatch-aurora"></span>
+          </button>
+          <button class="theme-btn" data-theme-target="solaris" title="Solaris Ember (Coral & Amber)"
+            aria-label="Solaris Ember Theme">
+            <span class="swatch swatch-solaris"></span>
+          </button>
+          <button class="theme-btn" data-theme-target="frost" title="Prismatic Frost (Sapphire & Ice)"
+            aria-label="Prismatic Frost Theme">
+            <span class="swatch swatch-frost"></span>
+          </button>
+        </div>
+
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
 
   <main>
-    <!-- ==========================================================================
-         HERO SECTION (Framed Card with 100% Name Visibility & User Photo)
-         ========================================================================== -->
-    <section class="hero-wrapper" id="home">
+    <!-- ======================================================================
+         HERO SECTION (Scroll-Parallax Framed Glass Sanctuary)
+         ====================================================================== -->
+    <section class="hero-section" id="home" data-section="home">
       <div class="container">
-        <div class="hero-frame">
-
-          <!-- Frame Header Inside Card -->
-          <header class="frame-header">
-            <a href="#home" class="frame-brand" aria-label="Home">
-              <span class="frame-brand-dot"></span>
-              <span>© Yadvendra Wagh</span>
-            </a>
-            <nav>
-              <ul class="frame-nav">
-                <li><a href="#about">About</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li><a href="#certifications">Certifications</a></li>
-                <li><a href="#stack">Stack</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#contact">Contact</a></li>
-              </ul>
-            </nav>
-            <!-- Interactive Liquid Theme Selector -->
-            <div class="theme-switcher-capsule" role="group" aria-label="Liquid Theme Switcher">
-              <button class="theme-pill-btn active" data-theme="cyan" title="Cyan Ocean" aria-label="Cyan Ocean Theme">💧</button>
-              <button class="theme-pill-btn" data-theme="amethyst" title="Amethyst Aurora" aria-label="Amethyst Aurora Theme">🔮</button>
-              <button class="theme-pill-btn" data-theme="mercury" title="Liquid Mercury" aria-label="Liquid Mercury Theme">🪞</button>
-              <button class="theme-pill-btn" data-theme="emerald" title="Cyber Lagoon" aria-label="Cyber Lagoon Theme">🌿</button>
-            </div>
-          </header>
-
-          <!-- Hero Content: Left Details & Right Portrait -->
-          <div class="hero-content-grid">
+        <div class="hero-frame glass-surface" data-tilt="subtle">
+          <div class="hero-grid">
             <div class="hero-left">
-              <div class="hero-badge-strip">
-                <span class="badge-pill">Data Engineer</span>
-                <span class="badge-exp">2+ Years Experience</span>
+              <div class="hero-badges" data-reveal="up" style="--delay: 0ms;">
+                <span class="badge-live">
+                  <span class="live-dot"></span>
+                  Data Engineer
+                </span>
+                <span class="badge-chip">2+ Years Experience</span>
+                <span class="badge-chip mono">Pune, IN</span>
               </div>
 
-              <!-- Full Name Prominently & 100% Legible -->
-              <h1 class="hero-name-title">Yadvendra Wagh</h1>
+              <h1 class="hero-name" data-reveal="up" style="--delay: 80ms;">
+                Yadvendra <span class="name-gradient">Wagh</span>
+              </h1>
 
-              <div class="hero-role-title">
-                Building Scalable <span class="highlight">Distributed Data Pipelines & Lakehouses</span>
-              </div>
+              <p class="hero-headline" data-reveal="up" style="--delay: 140ms;">
+                Building Scalable <span class="text-prism">Distributed Data Pipelines &amp; Lakehouses</span>
+              </p>
 
-              <p class="hero-pitch">
-                Specializing in large-scale data processing using <strong>Apache Spark & PySpark</strong>,
+              <p class="hero-description" data-reveal="up" style="--delay: 200ms;">
+                Specializing in large-scale data processing using <strong>Apache Spark &amp; PySpark</strong>,
                 <strong>Databricks Lakehouse (Delta Lake)</strong>, and cloud-native ETL architectures across AWS and
                 GCP with an emphasis on low latency and query optimization.
               </p>
 
-              <!-- Actions & Socials -->
-              <div class="hero-actions">
-                <button class="btn-primary" data-copy-email="yad.wagh21@gmail.com">
+              <div class="hero-cta-row" data-reveal="up" style="--delay: 260ms;">
+                <button class="btn-primary magnetic-el" data-copy-email="yad.wagh21@gmail.com">
                   <span>yad.wagh21@gmail.com</span>
-                  <svg style="width:14px; height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                   </svg>
                 </button>
+
                 <a href="https://drive.google.com/file/d/1bFWHQaIZXDKGZzwkV4ZY2kCV7DGPvQW6/view?usp=drive_link"
-                  target="_blank" rel="noopener noreferrer" class="btn-secondary">
-                  Resume ↗
+                  target="_blank" rel="noopener noreferrer" class="btn-glass magnetic-el">
+                  <span>Resume</span>
+                  <span class="arrow-diag">↗</span>
                 </a>
 
-                <div class="social-pills-row">
+                <div class="social-row">
                   <a href="https://www.linkedin.com/in/yadvendra-wagh/" target="_blank" rel="noopener noreferrer"
-                    class="social-pill" title="LinkedIn">
+                    class="social-orb magnetic-el" title="LinkedIn" aria-label="LinkedIn">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                       <path
                         d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                     </svg>
                   </a>
-                  <a href="https://github.com/21072002" target="_blank" rel="noopener noreferrer" class="social-pill"
-                    title="GitHub">
+                  <a href="https://github.com/21072002" target="_blank" rel="noopener noreferrer"
+                    class="social-orb magnetic-el" title="GitHub" aria-label="GitHub">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                       <path
                         d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                     </svg>
                   </a>
-                  <a href="https://x.com/YadvendraWagh" target="_blank" rel="noopener noreferrer" class="social-pill"
-                    title="X (Twitter)">
+                  <a href="https://x.com/YadvendraWagh" target="_blank" rel="noopener noreferrer"
+                    class="social-orb magnetic-el" title="X (Twitter)" aria-label="X (Twitter)">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                       <path
                         d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                   </a>
                   <a href="https://huggingface.co/Yadvendra" target="_blank" rel="noopener noreferrer"
-                    class="social-pill" title="Hugging Face">
+                    class="social-orb magnetic-el" title="Hugging Face" aria-label="Hugging Face">
                     <span style="font-size: 15px; line-height: 1;">🤗</span>
                   </a>
                 </div>
               </div>
             </div>
 
-            <!-- Hero Right: User Portrait Framed Elegantly -->
-            <div class="hero-right">
-              <div class="portrait-frame-card">
+            <div class="hero-right" data-reveal="scale" style="--delay: 140ms;">
+              <div class="portrait-card glass-surface" data-tilt="portrait">
+                <div class="portrait-ring" aria-hidden="true"></div>
                 <img src="images/yadvendra_profile.jpg" alt="Yadvendra Wagh — Data Engineer" />
-                <a href="#certifications" class="portrait-floating-badge" title="View Industry Certifications">
-                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                <a href="#certifications" class="portrait-badge" title="View Industry Certifications">
+                  <div class="portrait-badge-top">
                     <span class="badge-title">3x Certified Engineer</span>
                     <span class="badge-arrow">↓</span>
                   </div>
@@ -143,129 +189,161 @@
             </div>
           </div>
 
+          <!-- Scroll Cue & Hint -->
+          <div class="hero-scroll-cue">
+            <a href="#about" class="scroll-cue-link">
+              <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
+              <span>Scroll to explore • Click anywhere for fluid ripples</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==========================================================================
-         ABOUT MANIFESTO (Short, Breathable & Data Engineering Focused)
-         ========================================================================== -->
-    <section class="section-padding" id="about">
+    <!-- ======================================================================
+         ABOUT MANIFESTO & KEY HIGHLIGHTS
+         ====================================================================== -->
+    <section class="section-block" id="about" data-section="about">
       <div class="container">
-        <div class="section-label">Philosophy & Focus</div>
-        <h2 class="section-title">High-throughput data architecture engineered for zero bottlenecks.</h2>
-        <p class="section-subtitle">
+        <div class="section-eyebrow" data-reveal="up">Philosophy &amp; Focus</div>
+        <h2 class="section-heading" data-reveal="up" style="--delay: 60ms;">
+          High-throughput data architecture engineered for zero bottlenecks.
+        </h2>
+        <p class="section-lead" data-reveal="up" style="--delay: 120ms;">
           I architect distributed data systems that ingest, transform, and serve analytical data at scale. Leveraging
           the modern data stack—Spark, Delta Lake, Unity Catalog, and cloud data warehouses—to guarantee data integrity,
           performance, and reliability.
         </p>
+
+        <div class="metrics-strip">
+          <div class="metric-card glass-surface" data-reveal="up" style="--delay: 160ms;" data-tilt="card">
+            <span class="metric-value">2+ Yrs</span>
+            <span class="metric-label">Production Data Engineering</span>
+          </div>
+          <div class="metric-card glass-surface" data-reveal="up" style="--delay: 220ms;" data-tilt="card">
+            <span class="metric-value">3x Cloud &amp; AI</span>
+            <span class="metric-label">Verified Architecture Credentials</span>
+          </div>
+          <div class="metric-card glass-surface" data-reveal="up" style="--delay: 280ms;" data-tilt="card">
+            <span class="metric-value">Spark + Lakehouse</span>
+            <span class="metric-label">Low-Latency Distributed ETL/ELT</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ==========================================================================
-         EXPERIENCE (2+ Years Data Engineering — No Current Employer Mentioned)
-         ========================================================================== -->
-    <section class="section-padding" id="experience" style="padding-top: 0;">
+    <!-- ======================================================================
+         EXPERIENCE
+         ====================================================================== -->
+    <section class="section-block" id="experience" data-section="experience">
       <div class="container">
-        <div class="section-label">Track Record</div>
-        <div class="experience-card">
+        <div class="section-eyebrow" data-reveal="up">Track Record</div>
+        <div class="experience-card glass-surface" data-reveal="up" style="--delay: 80ms;" data-tilt="subtle">
           <div class="exp-header">
             <div>
-              <h3 class="exp-role-title">Data Engineer</h3>
-              <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 4px;">Large-Scale PySpark,
-                Databricks & Cloud Lakehouse Ecosystems</p>
+              <h3 class="exp-role">Data Engineer</h3>
+              <p class="exp-sub">Large-Scale PySpark, Databricks &amp; Cloud Lakehouse Ecosystems</p>
             </div>
-            <span class="exp-period">2+ Years Professional Experience</span>
+            <span class="exp-badge">2+ Years Professional Experience</span>
           </div>
-          <ul class="exp-bullets">
-            <li>Spearhead large-scale distributed data processing in the <strong>Apache Spark</strong> and
+
+          <ul class="exp-list">
+            <li data-reveal="left" style="--delay: 100ms;">
+              Spearhead large-scale distributed data processing in the <strong>Apache Spark</strong> and
               <strong>PySpark</strong> domains utilizing Spark SQL for high-performance transformations.
             </li>
-            <li>Architect, deploy, and maintain resilient <strong>ETL/ELT pipelines</strong> across modern
+            <li data-reveal="left" style="--delay: 150ms;">
+              Architect, deploy, and maintain resilient <strong>ETL/ELT pipelines</strong> across modern
               <strong>Databricks Lakehouses (Delta Lake, Unity Catalog)</strong> and cloud warehouses, ensuring seamless
               ingestion and governance of business data.
             </li>
-            <li>Execute deep <strong>Spark job optimization</strong> through performance tuning, adaptive query
+            <li data-reveal="left" style="--delay: 200ms;">
+              Execute deep <strong>Spark job optimization</strong> through performance tuning, adaptive query
               execution, caching strategies, and parallel partitioning to minimize latency and optimize cluster resource
-              utilization.</li>
-            <li>Integrate and manage automated workflow orchestration using <strong>Apache Airflow</strong>,
+              utilization.
+            </li>
+            <li data-reveal="left" style="--delay: 250ms;">
+              Integrate and manage automated workflow orchestration using <strong>Apache Airflow</strong>,
               <strong>dbt</strong>, and streaming data feeds with <strong>Apache Kafka</strong>.
             </li>
-            <li>Implement enterprise cloud data storage and analytics integrations across <strong>AWS (S3, Glue,
-                Redshift)</strong> and <strong>Google Cloud Platform (BigQuery)</strong>.</li>
+            <li data-reveal="left" style="--delay: 300ms;">
+              Implement enterprise cloud data storage and analytics integrations across <strong>AWS (S3, Glue,
+                Redshift)</strong> and <strong>Google Cloud Platform (BigQuery)</strong>.
+            </li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- ==========================================================================
-         CERTIFICATIONS (Databricks, Google Cloud, Claude)
-         ========================================================================== -->
-    <section class="section-padding" id="certifications">
+    <!-- ======================================================================
+         CERTIFICATIONS
+         ====================================================================== -->
+    <section class="section-block" id="certifications" data-section="certifications">
       <div class="container">
-        <div class="section-label">Verified Credentials</div>
-        <h2 class="section-title">Industry Certifications</h2>
-        <p class="section-subtitle">
+        <div class="section-eyebrow" data-reveal="up">Verified Credentials</div>
+        <h2 class="section-heading" data-reveal="up" style="--delay: 60ms;">Industry Certifications</h2>
+        <p class="section-lead" data-reveal="up" style="--delay: 120ms;">
           Professional accreditation validating deep architectural knowledge and production data engineering expertise.
         </p>
 
         <div class="cert-grid">
-          <!-- Cert 1: Databricks -->
+          <!-- Cert 1 -->
           <a href="https://www.credential.net/21a8748e-dbba-4461-9366-3dfa012bb17a##acc.X0fp3J14" target="_blank"
-            rel="noopener noreferrer" class="cert-card" title="Verify Databricks Credential">
+            rel="noopener noreferrer" class="cert-card glass-surface" data-reveal="up" style="--delay: 100ms;"
+            data-tilt="card" title="Verify Databricks Credential">
             <div>
-              <div class="cert-header-row">
-                <span class="cert-badge">Databricks Certified</span>
-                <span class="cert-external-icon">↗</span>
+              <div class="cert-top">
+                <span class="cert-issuer">Databricks Certified</span>
+                <span class="cert-arrow">↗</span>
               </div>
-              <h3 class="cert-name">Data Engineer Associate</h3>
-              <p style="font-size: 0.85rem; color: var(--text-secondary);">Lakehouse Platform & Data Engineering</p>
+              <h3 class="cert-title">Data Engineer Associate</h3>
+              <p class="cert-domain">Lakehouse Platform &amp; Data Engineering</p>
             </div>
             <div>
               <div class="cert-skills">
                 <strong>Core Competencies:</strong> Apache Spark, PySpark, Spark SQL, Delta Lake, Delta Live Tables
-                (DLT),
-                Unity Catalog, Lakehouse Architecture, Databricks Workflows, Pipeline Orchestration.
+                (DLT), Unity Catalog, Lakehouse Architecture, Databricks Workflows, Pipeline Orchestration.
               </div>
               <div class="cert-footer">
-                <span class="cert-verify-link">Verify on Accredible ↗</span>
+                <span class="cert-link">Verify on Accredible ↗</span>
               </div>
             </div>
           </a>
 
-          <!-- Cert 2: GCP -->
+          <!-- Cert 2 -->
           <a href="https://www.credly.com/badges/79e0ecb1-a3ee-43ef-8c8c-a561e9e8de20/public_url" target="_blank"
-            rel="noopener noreferrer" class="cert-card" title="Verify Google Cloud Credential">
+            rel="noopener noreferrer" class="cert-card glass-surface" data-reveal="up" style="--delay: 180ms;"
+            data-tilt="card" title="Verify Google Cloud Credential">
             <div>
-              <div class="cert-header-row">
-                <span class="cert-badge">Google Cloud Certified</span>
-                <span class="cert-external-icon">↗</span>
+              <div class="cert-top">
+                <span class="cert-issuer">Google Cloud Certified</span>
+                <span class="cert-arrow">↗</span>
               </div>
-              <h3 class="cert-name">Professional Data Engineer</h3>
-              <p style="font-size: 0.85rem; color: var(--text-secondary);">Enterprise Cloud Analytics & Big Data</p>
+              <h3 class="cert-title">Professional Data Engineer</h3>
+              <p class="cert-domain">Enterprise Cloud Analytics &amp; Big Data</p>
             </div>
             <div>
               <div class="cert-skills">
                 <strong>Core Competencies:</strong> Data Pipeline Design, BigQuery, Dataflow, Cloud Storage, ETL/ELT,
-                Data
-                Modeling, Machine Learning Integration, Data Security, Monitoring & Optimization.
+                Data Modeling, Machine Learning Integration, Data Security, Monitoring &amp; Optimization.
               </div>
               <div class="cert-footer">
-                <span class="cert-verify-link">Verify on Credly ↗</span>
+                <span class="cert-link">Verify on Credly ↗</span>
               </div>
             </div>
           </a>
 
-          <!-- Cert 3: Claude -->
+          <!-- Cert 3 -->
           <a href="https://www.credly.com/badges/9423b4e2-3870-48ea-b938-c83cf0dafba6/public_url" target="_blank"
-            rel="noopener noreferrer" class="cert-card" title="Verify Anthropic Claude Credential">
+            rel="noopener noreferrer" class="cert-card glass-surface" data-reveal="up" style="--delay: 260ms;"
+            data-tilt="card" title="Verify Anthropic Claude Credential">
             <div>
-              <div class="cert-header-row">
-                <span class="cert-badge">Anthropic Certified</span>
-                <span class="cert-external-icon">↗</span>
+              <div class="cert-top">
+                <span class="cert-issuer">Anthropic Certified</span>
+                <span class="cert-arrow">↗</span>
               </div>
-              <h3 class="cert-name">Claude Certified Architect — Professional</h3>
-              <p style="font-size: 0.85rem; color: var(--text-secondary);">Advanced AI Architecture & RAG Systems</p>
+              <h3 class="cert-title">Claude Certified Architect — Professional</h3>
+              <p class="cert-domain">Advanced AI Architecture &amp; RAG Systems</p>
             </div>
             <div>
               <div class="cert-skills">
@@ -273,7 +351,7 @@
                 Retrieval-Augmented Generation (RAG), AI System Design, Evaluation, Responsible AI, API Integration.
               </div>
               <div class="cert-footer">
-                <span class="cert-verify-link">Verify on Credly ↗</span>
+                <span class="cert-link">Verify on Credly ↗</span>
               </div>
             </div>
           </a>
@@ -281,54 +359,67 @@
       </div>
     </section>
 
-    <!-- ==========================================================================
-         DATA ENGINEERING STACK
-         ========================================================================== -->
-    <section class="section-padding" id="stack">
+    <!-- ======================================================================
+         CORE STACK (Interactive Category Filtering)
+         ====================================================================== -->
+    <section class="section-block" id="stack" data-section="stack">
       <div class="container">
-        <div class="section-label">Technical Tooling</div>
-        <h2 class="section-title">Core Stack & Ecosystem</h2>
-        <p class="section-subtitle">
-          Production frameworks, storage layers, and orchestration tools utilized daily.
-        </p>
+        <div class="stack-header-row">
+          <div>
+            <div class="section-eyebrow" data-reveal="up">Technical Tooling</div>
+            <h2 class="section-heading" data-reveal="up" style="--delay: 60ms;">Core Stack &amp; Ecosystem</h2>
+            <p class="section-lead" data-reveal="up" style="--delay: 120ms;">
+              Production frameworks, storage layers, and orchestration tools utilized daily.
+            </p>
+          </div>
 
-        <div class="stack-cloud">
-          <span class="stack-pill">Apache Spark</span>
-          <span class="stack-pill">PySpark</span>
-          <span class="stack-pill">Python</span>
-          <span class="stack-pill">SQL & Spark SQL</span>
-          <span class="stack-pill">Databricks (Delta Lake)</span>
-          <span class="stack-pill">Delta Live Tables (DLT)</span>
-          <span class="stack-pill">Unity Catalog</span>
-          <span class="stack-pill">Snowflake</span>
-          <span class="stack-pill">Apache Kafka</span>
-          <span class="stack-pill">Apache Airflow</span>
-          <span class="stack-pill">dbt</span>
-          <span class="stack-pill">AWS (S3, Glue, Redshift)</span>
-          <span class="stack-pill">GCP (BigQuery, Dataflow)</span>
-          <span class="stack-pill">Data Modeling & Warehousing</span>
-          <span class="stack-pill">Docker & Kubernetes</span>
-          <span class="stack-pill">Jenkins & CI/CD</span>
-          <span class="stack-pill">Git</span>
+          <div class="stack-filters" role="tablist" aria-label="Filter Tech Stack" data-reveal="up"
+            style="--delay: 140ms;">
+            <button class="filter-pill active" data-filter="all">All</button>
+            <button class="filter-pill" data-filter="compute">Compute &amp; Streaming</button>
+            <button class="filter-pill" data-filter="lakehouse">Lakehouse &amp; Warehousing</button>
+            <button class="filter-pill" data-filter="cloud">Cloud &amp; DevOps</button>
+          </div>
+        </div>
+
+        <div class="stack-cloud" id="stackCloud" data-reveal="up" style="--delay: 180ms;">
+          <span class="stack-pill" data-cat="compute">Apache Spark</span>
+          <span class="stack-pill" data-cat="compute">PySpark</span>
+          <span class="stack-pill" data-cat="compute">Python</span>
+          <span class="stack-pill" data-cat="compute">SQL &amp; Spark SQL</span>
+          <span class="stack-pill" data-cat="lakehouse">Databricks (Delta Lake)</span>
+          <span class="stack-pill" data-cat="lakehouse">Delta Live Tables (DLT)</span>
+          <span class="stack-pill" data-cat="lakehouse">Unity Catalog</span>
+          <span class="stack-pill" data-cat="lakehouse">Snowflake</span>
+          <span class="stack-pill" data-cat="compute">Apache Kafka</span>
+          <span class="stack-pill" data-cat="compute">Apache Airflow</span>
+          <span class="stack-pill" data-cat="lakehouse">dbt</span>
+          <span class="stack-pill" data-cat="cloud">AWS (S3, Glue, Redshift)</span>
+          <span class="stack-pill" data-cat="cloud">GCP (BigQuery, Dataflow)</span>
+          <span class="stack-pill" data-cat="lakehouse">Data Modeling &amp; Warehousing</span>
+          <span class="stack-pill" data-cat="cloud">Docker &amp; Kubernetes</span>
+          <span class="stack-pill" data-cat="cloud">Jenkins &amp; CI/CD</span>
+          <span class="stack-pill" data-cat="cloud">Git</span>
         </div>
       </div>
     </section>
 
-    <!-- ==========================================================================
-         SELECTED PROJECTS (Intact as requested)
-         ========================================================================== -->
-    <section class="section-padding" id="projects">
+    <!-- ======================================================================
+         SELECTED PROJECTS
+         ====================================================================== -->
+    <section class="section-block" id="projects" data-section="projects">
       <div class="container">
-        <div class="section-label">Selected Work</div>
-        <h2 class="section-title">Featured Projects</h2>
-        <p class="section-subtitle">
+        <div class="section-eyebrow" data-reveal="up">Selected Work</div>
+        <h2 class="section-heading" data-reveal="up" style="--delay: 60ms;">Featured Projects</h2>
+        <p class="section-lead" data-reveal="up" style="--delay: 120ms;">
           Production systems, AI chatbots, and predictive models.
         </p>
 
         <div class="project-list">
           <!-- Project 01 -->
           <a href="https://huggingface.co/spaces/Yadvendra/Gemini_Pro_Chatbot_with_Image_Caption_Generation"
-            target="_blank" rel="noopener noreferrer" class="project-row" data-preview="images/gemini_pro_chatbot.jpg">
+            target="_blank" rel="noopener noreferrer" class="project-row" data-preview="images/gemini_pro_chatbot.jpg"
+            data-reveal="up" style="--delay: 80ms;">
             <span class="p-number">01</span>
             <div class="p-title-wrap">
               <span class="p-title">Gemini Pro Multimodal Chatbot</span>
@@ -348,7 +439,7 @@
 
           <!-- Project 02 -->
           <a href="https://huggingface.co/spaces/Yadvendra/LLama3.1_chatbot" target="_blank" rel="noopener noreferrer"
-            class="project-row" data-preview="images/llama_3.1_chatbot.jpg">
+            class="project-row" data-preview="images/llama_3.1_chatbot.jpg" data-reveal="up" style="--delay: 130ms;">
             <span class="p-number">02</span>
             <div class="p-title-wrap">
               <span class="p-title">LLaMA 3.1 Conversational AI</span>
@@ -368,11 +459,11 @@
 
           <!-- Project 03 -->
           <a href="https://huggingface.co/spaces/Yadvendra/Llama_doc_chat" target="_blank" rel="noopener noreferrer"
-            class="project-row" data-preview="images/llama_doc_chat.jpg">
+            class="project-row" data-preview="images/llama_doc_chat.jpg" data-reveal="up" style="--delay: 180ms;">
             <span class="p-number">03</span>
             <div class="p-title-wrap">
               <span class="p-title">LLaMA DocChat RAG Assistant</span>
-              <span class="p-category">Document Q&A • Vector Semantic Retrieval</span>
+              <span class="p-category">Document Q&amp;A • Vector Semantic Retrieval</span>
             </div>
             <div class="p-stack">
               <span class="p-chip">RAG</span>
@@ -388,7 +479,8 @@
 
           <!-- Project 04 -->
           <a href="https://huggingface.co/spaces/Yadvendra/Heart_Failure_pridiction" target="_blank"
-            rel="noopener noreferrer" class="project-row" data-preview="images/heart_failure_prediction.jpg">
+            rel="noopener noreferrer" class="project-row" data-preview="images/heart_failure_prediction.jpg"
+            data-reveal="up" style="--delay: 230ms;">
             <span class="p-number">04</span>
             <div class="p-title-wrap">
               <span class="p-title">Cardiovascular Risk Predictor</span>
@@ -407,10 +499,10 @@
 
           <!-- Project 05 -->
           <a href="https://github.com/21072002" target="_blank" rel="noopener noreferrer" class="project-row"
-            data-preview="images/about-me.png">
+            data-preview="images/about-me.png" data-reveal="up" style="--delay: 280ms;">
             <span class="p-number">05</span>
             <div class="p-title-wrap">
-              <span class="p-title">Demographic Detection & Segmentation</span>
+              <span class="p-title">Demographic Detection &amp; Segmentation</span>
               <span class="p-category">Computer Vision • 95% Accuracy • -30% Churn</span>
             </div>
             <div class="p-stack">
@@ -428,35 +520,33 @@
       </div>
     </section>
 
-    <!-- ==========================================================================
-         CONTACT CALLOUT
-         ========================================================================== -->
-    <section class="section-padding" id="contact" style="padding-bottom: 2rem;">
+    <!-- ======================================================================
+         CONTACT CALLOUT & FOOTER
+         ====================================================================== -->
+    <section class="section-block contact-section" id="contact" data-section="contact">
       <div class="container">
-        <div class="contact-card">
-          <div class="section-label" style="margin-bottom: 0;">Get In Touch</div>
+        <div class="contact-card glass-surface" data-reveal="up" data-tilt="subtle">
+          <div class="section-eyebrow" style="margin-bottom: 0;">Get In Touch</div>
           <h2 class="contact-title">Let’s build robust, high-performance data pipelines.</h2>
           <div class="contact-actions">
-            <button class="btn-primary" data-copy-email="yad.wagh21@gmail.com">
+            <button class="btn-primary magnetic-el" data-copy-email="yad.wagh21@gmail.com">
               <span>yad.wagh21@gmail.com</span>
-              <svg style="width:14px; height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
             </button>
             <a href="https://drive.google.com/file/d/1bFWHQaIZXDKGZzwkV4ZY2kCV7DGPvQW6/view?usp=drive_link"
-              target="_blank" rel="noopener noreferrer" class="btn-secondary">
+              target="_blank" rel="noopener noreferrer" class="btn-glass magnetic-el">
               Download Resume ↗
             </a>
             <a href="https://www.linkedin.com/in/yadvendra-wagh/" target="_blank" rel="noopener noreferrer"
-              class="btn-secondary">
+              class="btn-glass magnetic-el">
               LinkedIn ↗
             </a>
           </div>
         </div>
 
-        <!-- Footer Strip -->
         <footer class="footer-strip">
           <div>© 2026 Yadvendra Wagh. All rights reserved.</div>
           <div>Pune, India</div>
@@ -466,7 +556,24 @@
     </section>
   </main>
 
-  <!-- Floating Liquid Glass Project Hover Preview -->
+  <!-- ========================================================================
+       INTERACTIVE BACKGROUND CONTROL DOCK (HUD)
+       ======================================================================== -->
+  <aside class="bg-hud" aria-label="Background Controls">
+    <div class="hud-modes" role="group" aria-label="Dynamic Background Mode">
+      <button class="hud-btn active" data-bg-mode-btn="flow" title="Flow: Data Waves & Constellations">Flow</button>
+      <button class="hud-btn" data-bg-mode-btn="warp" title="Warp: Scroll-Velocity Starlight">Warp</button>
+      <button class="hud-btn" data-bg-mode-btn="pulse" title="Pulse: Gravity Vortex & Ripples">Pulse</button>
+    </div>
+    <span class="hud-divider" aria-hidden="true"></span>
+    <button class="hud-toggle-motion" id="motionToggleBtn" title="Pause / Resume Background Motion"
+      aria-label="Toggle Background Motion">
+      ❚❚
+    </button>
+    <span class="hud-scroll-pct mono" id="hudScrollPct">00%</span>
+  </aside>
+
+  <!-- Floating Glass Project Hover Preview -->
   <div class="floating-preview-glass" id="floatingPreview" aria-hidden="true">
     <div class="preview-glass-inner">
       <img src="" alt="Project Preview" id="previewImg" />
@@ -479,7 +586,6 @@
     Copied to clipboard!
   </div>
 
-  <!-- Interactive JavaScript -->
   <script src="script.js"></script>
 </body>
 

@@ -14,7 +14,7 @@ A redesigned, scroll-responsive and interactive version of the portfolio website
 ## Preview Locally
 
 ```bash
-cd "/mnt/d/codes/AntiGravity/Portfolio Website/portfolio-v3"
+cd "PATH"
 python3 -m http.server 8093
 ```
 
